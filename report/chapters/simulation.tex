@@ -1,0 +1,635 @@
+% !TEX root = ../main.tex
+\chapter{Simulación}
+\label{ch:simulacion}
+\input{../results/flat/tables.tex}
+
+Primero comprobamos qué resuelve el esquema en el problema periódico
+del capítulo~\ref{ch:modelos-previos}. La solución exacta permite separar
+el error de fase del comportamiento físico. Después aplicamos el mismo
+avance temporal a la ecuación radial de Schwarzschild y medimos la
+frecuencia y el decaimiento de una configuración cuasi-ligada.
+
+\section{Problema y pruebas realizadas}
+
+Utilizamos las variables adimensionales definidas en
+\eqref{eq:kg-adimensional}. Los sombreros recuerdan que hemos dividido las
+magnitudes físicas por sus escalas de referencia. La ecuación que resuelve
+el programa es
+\[
+\widehat\Phi_{\widehat t\widehat t}
+=\widehat\Phi_{\widehat x\widehat x}-\widehat\mu^2\widehat\Phi.
+\]
+Trabajamos en $0\le\widehat x<2\pi$, con $\widehat\mu=0.7$, amplitud
+inicial uno y tiempo final $\widehat t=20$. Para cada entero $j$ elegido,
+el perfil inicial y su velocidad son
+\[
+\widehat\Phi(\widehat x,0)=\cos(j\widehat x),\qquad
+\widehat\Phi_{\widehat t}(\widehat x,0)=0.
+\]
+El índice $j$ cuenta cuántas oscilaciones completas del coseno caben en el
+dominio. Se mantiene el contorno periódico del modelo previo: el extremo
+derecho se conecta con el izquierdo. Esta elección hace compatible el
+perfil con el dominio y permite utilizar la solución exacta; no representa
+las fronteras de un agujero negro.
+
+Se han realizado dos pruebas. En la primera se usan $256$ puntos y se
+varía $j=1,2,3,4$ para comprobar la relación entre número de onda y
+frecuencia. En la segunda se fija $j=2$ y se repite el cálculo con $64$,
+$128$, $256$ y $512$ puntos para comprobar cómo disminuye el error.
+El caso $j=2$ con $256$ puntos es común a ambas pruebas: en total son
+siete evoluciones distintas.
+
+Los parámetros son elecciones de validación, sin una masa física en SI
+seleccionada. Los datos, tablas y figuras de las siete ejecuciones se
+conservan en \texttt{results/flat/}; el apartado~\ref{sec:reproduccion-plana}
+explica cómo reproducirlos.
+
+\begin{table}[htbp]
+\centering\small
+\flatRuns
+\caption[Ejecuciones de la prueba plana.]{Las siete ejecuciones distintas. El caso de 256 puntos con
+$j=2$ participa en ambas comprobaciones. Todas usan los mismos datos
+comunes descritos arriba.}
+\label{tab:ejecuciones-planas}
+\end{table}
+
+\section{Qué oscila en el problema periódico}
+Lo que calcula el programa es el valor de un campo en cada punto del
+intervalo. Para el perfil elegido, la dependencia espacial sigue siendo
+$\cos(j\widehat x)$ y cambia su factor temporal $a_j(\widehat t)$.
+Al sustituir en la EDP resulta
+\[
+a_j''+(j^2+\widehat\mu^2)a_j=0,\qquad a_j(0)=1,\quad a_j'(0)=0.
+\]
+Es un oscilador: si $a_j$ es positiva, su aceleración es negativa;
+cuando cambia de signo, la aceleración cambia también. Por eso la
+velocidad inicial nula no mantiene el campo inmóvil. La frecuencia
+es $\widehat\omega_j=\sqrt{j^2+\widehat\mu^2}$.
+
+La solución $a_j=\cos(\widehat\omega_j\widehat t)$ cambia de signo
+y conserva una envolvente de amplitud uno. La masa aporta un término
+restaurador y, por periodicidad, el flujo de energía que sale de un
+extremo entra por el otro. Cuando $a_j=0$, el campo se anula en todo el
+intervalo y la energía está en la derivada temporal. Veremos qué propiedades
+de esta solución conserva el cálculo discreto.
+
+\section{Cómo se calcula la evolución}
+\label{sec:metodo-plano}
+
+\subsection{Aproximar el campo y sus derivadas}
+El programa almacena el campo en $N$ posiciones igualmente separadas.
+La distancia entre dos posiciones consecutivas es $h=\widehat L/N$.
+Se almacena el extremo izquierdo y se omite la copia del extremo derecho,
+porque ambos representan el mismo punto del dominio periódico. Para
+calcular junto a un extremo se utiliza como vecino el punto correspondiente
+del extremo opuesto.
+
+La ecuación necesita una segunda derivada espacial, pero el programa
+dispone de valores en posiciones separadas. La aproximamos utilizando el
+valor de un punto y los de sus dos vecinos. Su origen se ve al desarrollar
+por Taylor una función suave $f$:
+\[
+\begin{aligned}
+f(x+h)&=f(x)+hf'(x)+\tfrac12h^2f''(x)+\cdots,\\
+f(x-h)&=f(x)-hf'(x)+\tfrac12h^2f''(x)+\cdots.
+\end{aligned}
+\]
+Al sumar, los términos de la primera derivada se cancelan. Despejar la
+segunda derivada conduce a
+\[
+f''(x)\simeq\frac{f(x+h)-2f(x)+f(x-h)}{h^2}.
+\]
+Esta fórmula compara el valor central con los de alrededor y aproxima
+cómo cambia la pendiente del perfil. Se llama diferencia centrada porque
+utiliza un vecino a cada lado. Para una función suficientemente suave,
+el primer error que queda después de la cancelación es proporcional a
+$h^2$ al hacer $h$ pequeño. En los perfiles sinusoidales utilizados se
+cumple esa regularidad.
+
+\subsection{Avanzar de un instante al siguiente}
+El tiempo también se divide en pasos de tamaño $\Delta\widehat t$.
+Escribimos $\Phi_i^n$ para el valor numérico del campo adimensional en
+la posición $i$ y en el instante $n\Delta\widehat t$. El subíndice $i$
+identifica una posición; el superíndice $n$ identifica un instante, no
+una potencia.
+En los extremos se aplica exactamente la misma regla que en el interior,
+con los vecinos periódicos
+\[
+\Phi_{-1}^n=\Phi_{N-1}^n,\qquad \Phi_N^n=\Phi_0^n.
+\]
+El último punto almacenado tiene índice $N-1$. El punto $x=L$ es la
+copia de $x=0$ y no constituye otra incógnita. En Python, los dos
+vectores de vecinos se obtienen con \texttt{numpy.roll}; no se fijan
+los valores extremos a cero ni se añade amortiguamiento.
+
+
+Aproximamos la segunda derivada temporal del mismo modo, utilizando el
+instante anterior, el actual y el siguiente. Al sustituir ambas
+aproximaciones en Klein--Gordon y despejar el valor siguiente resulta
+\begin{equation}
+\begin{aligned}
+\Phi_i^{n+1}={}&2\Phi_i^n-\Phi_i^{n-1}\\
+&+(\Delta\widehat t)^2
+\left(\frac{\Phi_{i+1}^n-2\Phi_i^n+\Phi_{i-1}^n}{h^2}
+-\widehat\mu^2\Phi_i^n\right).
+\end{aligned}
+\label{eq:esquema-plano}
+\end{equation}
+La expresión entre paréntesis aproxima la segunda derivada temporal que
+predice la EDP. Así, cada paso utiliza el campo actual, sus vecinos y el
+campo del instante anterior. La regla es explícita: todos esos valores
+ya se conocen cuando se calcula el siguiente.
+
+Para empezar necesitamos dos instantes. El primero se fija con el perfil
+inicial. El segundo se aproxima mediante Taylor en el tiempo. Como la
+velocidad inicial es cero, el término lineal desaparece y queda
+\begin{equation}
+\Phi_i^1=\Phi_i^0+\frac{(\Delta\widehat t)^2}{2}
+\left(\frac{\Phi_{i+1}^0-2\Phi_i^0+\Phi_{i-1}^0}{h^2}
+-\widehat\mu^2\Phi_i^0\right).
+\label{eq:inicio-plano}
+\end{equation}
+Esto incorpora el cambio inicial que exige la ecuación aunque el campo
+parta con velocidad nula. A partir de esos dos instantes se repite
+\eqref{eq:esquema-plano} hasta el tiempo final.
+
+\subsection{Elección del paso y comprobación del error}
+El paso temporal debe elegirse junto con la separación espacial. Un paso
+demasiado grande puede hacer crecer errores del cálculo aunque la
+solución exacta permanezca acotada. Para este esquema periódico utilizamos
+la restricción de estabilidad
+\begin{equation}
+\Delta\widehat t<\frac{2}{\sqrt{\widehat\mu^2+4/h^2}}.
+\label{eq:estabilidad-plana}
+\end{equation}
+En las siete ejecuciones el paso propuesto es $0.8$ veces esa cota.
+Se redondea hacia arriba el cociente entre el tiempo final y el paso
+propuesto y se toma $\Delta\widehat t=20/N_t$, con $N_t$ el entero
+resultante. En estas mallas el redondeo reduce ligeramente el paso
+y hace que la evolución termine exactamente en $\widehat t=20$.
+
+Las diferencias centradas aproximan ambas derivadas con errores de orden
+dos para soluciones suaves. Por ello esperamos que el error disminuya
+aproximadamente por un factor cuatro al reducir a la mitad los pasos
+espacial y temporal. Esta expectativa se contrasta con las cuatro mallas
+utilizadas; los resultados y el alcance de esa comprobación se explican
+a continuación.
+\section{Dispersión y energía del esquema periódico}
+\label{sec:validacion-plana}
+
+Omitimos los sombreros en este apartado. Si $b_i=\cos(kx_i)$ y
+$D_{xx}$ es la segunda diferencia centrada, la suma de los dos cosenos
+vecinos da
+\[
+D_{xx}b_i=-\frac{4}{h^2}\sin^2\!\left(\frac{kh}{2}\right)b_i.
+\]
+Por tanto, el esquema deja invariante el espacio generado por $b$.
+Definiendo $a=\mu^2+4h^{-2}\sin^2(kh/2)$, el coeficiente $c_n$ de ese
+vector satisface $c_{n+1}-2c_n+c_{n-1}=-\Delta t^2 a\,c_n$.
+El paso inicial de Taylor fija $c_0=1$ y $c_1=1-\Delta t^2 a/2$.
+Como $\cos(\omega_h\Delta t)=1-\Delta t^2 a/2$, la solución de la
+recurrencia es exactamente
+\begin{equation}
+\Phi_i^n=\cos(\omega_h t_n)\cos(kx_i),\qquad
+\omega_h=\frac{2}{\Delta t}\arcsin\!\left[
+ \frac{\Delta t}{2}\sqrt{\mu^2+\frac{4}{h^2}\sin^2(kh/2)}\right].
+\label{eq:frecuencia-discreta}
+\end{equation}
+En aritmética exacta, el método mantiene la forma espacial y la
+envolvente. La diferencia frente a la solución continua se debe al
+desfase acumulado por $\omega_h-\omega$.
+
+\begin{prop}[Error de frecuencia]\label{prop:dispersion-discreta}
+Si $\lambda=\Delta t/h$ se mantiene fijo y $\omega^2=k^2+\mu^2$,
+\[
+\lim_{h\to0}\frac{1}{h^2}\frac{\omega_h-\omega}{\omega}
+=\frac{\lambda^2\omega^4-k^4}{24\omega^2}.
+\]
+\end{prop}
+\begin{proof}
+Sea $G(a,s)=4s^{-2}\sin^2(as/2)$. De
+\eqref{eq:frecuencia-discreta} se obtiene la identidad exacta
+$G(\omega_h,\Delta t)=\mu^2+G(k,h)$ y, usando
+$\arcsin z/z\to1$, se sigue que $\omega_h\to\omega$.
+El desarrollo del seno da $G(a,s)=a^2-a^4s^2/12+O(s^4)$,
+uniformemente para $a$ en un intervalo acotado. Entonces
+\[
+\frac{\omega_h^2-\omega^2}{h^2}
+=\lambda^2\frac{\omega_h^2-G(\omega_h,\Delta t)}{\Delta t^2}
+ +\frac{G(k,h)-k^2}{h^2}
+\longrightarrow \frac{\lambda^2\omega^4-k^4}{12}.
+\]
+Dividir por $\omega(\omega_h+\omega)$ da el límite enunciado.
+\end{proof}
+
+La cota de estabilidad también se puede obtener a partir de una energía.
+Escribimos $A=-D_{xx}+\mu^2 I$ y usamos el producto euclídeo entre
+vectores de la malla. Por periodicidad, $A$ es simétrica. Sus autovalores
+son $\mu^2+4h^{-2}\sin^2(\pi j/N)$, con $j=0,\ldots,N-1$.
+
+\begin{prop}[Energía discreta]\label{prop:energia-discreta}
+Para el esquema \eqref{eq:esquema-plano}, la energía
+\[
+\mathcal E^{n+1/2}
+=h\left\|\frac{\Phi^{n+1}-\Phi^n}{\Delta t}\right\|^2
+  +h\langle A\Phi^{n+1},\Phi^n\rangle
+\]
+es constante. Es definida positiva si y solo si
+$\Delta t^2\lambda_{\max}(A)<4$. Para las mallas pares del estudio,
+esa condición coincide con \eqref{eq:estabilidad-plana}.
+\end{prop}
+\begin{proof}
+Al restar las energías de dos pasos, la diferencia de los términos
+cinéticos dividida por $h$ es
+\[
+\left\langle \Phi^{n+1}-\Phi^{n-1},
+ \frac{\Phi^{n+1}-2\Phi^n+\Phi^{n-1}}{\Delta t^2}\right\rangle
+=-\langle \Phi^{n+1}-\Phi^{n-1},A\Phi^n\rangle.
+\]
+La diferencia de los términos con $A$ cancela esa expresión por
+simetría. Para ver la positividad, en un autovector de autovalor $a>0$
+la contribución, dividida por $h$, es
+\[
+\frac{(c_{n+1}-c_n)^2}{\Delta t^2}+ac_{n+1}c_n.
+\]
+La matriz de esta forma tiene diagonal $1/\Delta t^2$ y término
+fuera de la diagonal $(-1+a\Delta t^2/2)/\Delta t^2$.
+Es positiva si $|{-1+a\Delta t^2/2}|<1$, es decir, si $a\Delta t^2<4$.
+Para $N$ par, el modo $j=N/2$ alcanza $\mu^2+4/h^2$.
+\end{proof}
+
+La conservación es una identidad algebraica. La cota es la condición
+para que la energía conservada controle el tamaño de la solución.
+En particular, el modo de \eqref{eq:frecuencia-discreta} oscila con
+amplitud fija durante toda la evolución discreta.
+
+\subsection{Comparación con la solución exacta}
+En cada instante se proyecta el campo calculado sobre
+$b_i=\cos(j\widehat x_i)$. El coeficiente
+$\langle\Phi^n,b\rangle/\langle b,b\rangle$ vale uno inicialmente y se
+compara con $\cos(\widehat\omega_j\widehat t)$, la amplitud de la
+solución continua. En la figura~\ref{fig:evolucion-plana} las dos
+oscilaciones casi coinciden. El panel inferior amplía su diferencia
+y muestra cómo se acumula el desfase.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.87\textwidth]{../results/flat/figures/evolution.pdf}
+\caption[Evolución temporal de un modo plano.]{Amplitud temporal del modo $j=2$: solución exacta y cálculo con
+$N=256$, $\widehat\mu=0.7$ y amplitud inicial uno. El panel inferior
+muestra la diferencia entre ambas señales. Los niveles discontinuos
+$+1$ y $-1$ del panel superior indican la envolvente constante.}
+\label{fig:evolucion-plana}
+\end{figure}
+
+\subsection{Frecuencias y relación de dispersión}
+La frecuencia se mide ajustando un coseno con frecuencia, amplitud,
+fase y valor medio libres a la señal calculada. La frecuencia teórica
+no se proporciona al ajuste.
+
+La tabla~\ref{tab:dispersion-plana} compara lo medido con la frecuencia
+continua $\omega=\sqrt{j^2+0.7^2}$, la fórmula discreta y el término
+principal de la proposición~\ref{prop:dispersion-discreta}.
+El error con signo es $(\omega_{\rm med}-\omega)/\omega$.
+
+\begin{table}[!htbp]
+\centering\small
+\flatDispersion
+\caption[Frecuencias y errores con signo en espacio plano.]{Frecuencias
+adimensionales con $N=256$. Los errores relativos se expresan como
+fracción. Se comparan el ajuste ($\varepsilon_{\rm med}$), la fórmula
+discreta ($\varepsilon_h$) y su término de orden dos ($\varepsilon_2$).}
+\label{tab:dispersion-plana}
+\end{table}
+
+El signo cambia entre $j=1$ y $j=2$. El numerador
+$\lambda^2\omega^4-k^4$ se anula en $k_\star=\mu\sqrt{\lambda/(1-\lambda)}$,
+que para $\lambda\simeq0.8$ vale aproximadamente $1.4$. La
+figura~\ref{fig:dispersion-plana} muestra la cercanía de las frecuencias
+y amplía los errores para hacer visible ese cambio de signo.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{../results/flat/figures/dispersion.pdf}
+\caption[Dispersión y error de frecuencia en espacio plano.]{Relación entre frecuencia y número de onda al cuadrado
+(izquierda), y error relativo de las frecuencias medidas (derecha).
+Todas las magnitudes son adimensionales; $\widehat k_j=j$ y
+$\widehat\mu=0.7$.}
+\label{fig:dispersion-plana}
+\end{figure}
+
+\subsection{Qué ocurre al utilizar más puntos}
+Además de medir frecuencias, comparamos el campo en todas las posiciones
+de la malla. En cada instante se resta el valor exacto al calculado en
+cada punto, se elevan esas diferencias al cuadrado, se suman con peso
+$h$ y se toma la raíz cuadrada:
+\[
+e_n=\left[h\sum_{i=0}^{N-1}
+\left(\Phi_i^n-
+\widehat\Phi_{\rm ex}(\widehat x_i,\widehat t_n)\right)^2\right]^{1/2}.
+\]
+Así obtenemos una medida conjunta del error espacial. El peso $h$ hace
+que la suma aproxime la integral del error al cuadrado y permite comparar
+mallas con distinto número de puntos. Es la norma $L^2$ discreta del
+error. La cifra de la tabla~\ref{tab:convergencia-plana} es el mayor valor
+de $e_n$ registrado durante cada evolución; no es un porcentaje.
+
+\begin{table}[htbp]
+\centering\small
+\flatConvergence
+\caption[Refinamiento de malla en las pruebas planas.]{Error del modo $j=2$ al aumentar la resolución. El paso temporal
+y el campo están expresados en variables adimensionales. El orden compara
+el error de cada fila con el de la anterior.}
+\label{tab:convergencia-plana}
+\end{table}
+
+Al duplicar $N$, el error se divide aproximadamente por cuatro. La
+proposición~\ref{prop:dispersion-discreta} explica el orden dos del
+desfase para $\lambda$ fijo cuando no se anula su coeficiente. En las
+ejecuciones el ajuste para llegar a $\widehat t=20$ cambia ligeramente
+$\lambda$ (de $0.79889$ con $N=64$ a $0.79968$ con $N=256$) y con él
+cambia el coeficiente. Por ello el orden observado no tiene que dar dos
+exactamente en las mallas finitas. Si se fija $\lambda$, desaparece esa
+variación del coeficiente entre mallas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{../results/flat/figures/convergence.pdf}
+\caption[Convergencia espacial en el problema plano.]{Error máximo del campo frente a la separación espacial para
+$j=2$. Ambos ejes usan escala logarítmica para comparar las reducciones
+del error. La referencia discontinua corresponde a un error proporcional
+a $h^2$; se normaliza con la malla más fina y no es otra ejecución.}
+\label{fig:convergencia-plana}
+\end{figure}
+
+El término de orden dos se anula para un modo si
+$\lambda_\star=k^2/(k^2+\mu^2)$. Para $j=2$ y $\mu=0.7$ resulta
+$\lambda_\star\simeq0.890869$. La tabla~\ref{tab:paso-compensado}
+compara tres elecciones del factor de seguridad a igual malla.
+La elección más cercana reduce el error máximo unas 300 veces.
+La cancelación depende del modo y del paso efectivamente empleado.
+
+\begin{table}[htbp]
+\centering\small
+\flatTuning
+\caption[Elección del paso en la prueba plana.]{Elección del paso para $j=2$ y $N=256$. El factor multiplica
+la cota antes de ajustar el número entero de pasos.}
+\label{tab:paso-compensado}
+\end{table}
+
+\section{Prueba con potencial periódico variable}
+Para comprobar el término de potencial antes de usar el de
+Schwarzschild, tomamos $B(x)=1+0.2\cos x$ en el mismo intervalo de
+longitud $2\pi$. Prescribimos $\Phi(x,0)=B(x)$, $\Phi_t(x,0)=0$ y
+\[
+V(x)=1+\frac{B''(x)}{B(x)},\qquad
+\Phi_{\!tt}=\Phi_{\!xx}-V(x)\Phi.
+\]
+Así $B(x)\cos t$ es una solución exacta, obtenida al sustituir en la
+ecuación. El potencial es positivo y actúa punto a punto, por lo que
+$-D_{xx}+\operatorname{diag}(V)$ conserva la simetría. La misma prueba
+de energía se aplica con $4/h^2+\max V$ como cota del autovalor mayor.
+
+\begin{table}[htbp]
+\centering\small
+\flatVariable
+\caption[Resultados con potencial periódico variable.]{Prueba periódica hasta $t=20$ con $V$ variable. Se mide el
+error máximo $L^2$ frente a $B(x)\cos t$ y la variación relativa máxima
+de la energía discreta respecto al primer semipaso.}
+\label{tab:potencial-periodico}
+\end{table}
+
+Al refinar la malla se comprueba la caída del error y la conservación
+de la energía a la precisión del cálculo. Esta prueba mantiene la
+periodicidad. La absorción por el horizonte se incorpora en el apartado
+siguiente mediante su condición de contorno.
+
+\section{Referencia para la frecuencia en Schwarzschild}
+En unidades $G=c=\hbar=1$ el potencial de
+\eqref{eq:radial-schwarzschild} tiende a $\mu^2$ desde abajo a gran
+distancia. La diferencia principal es atractiva y proporcional a
+$-1/r$. Esto permite usar la ecuación radial del hidrógeno como
+referencia para el modo retenido cerca del agujero negro.
+
+\begin{prop}[Aproximación coulombiana]\label{prop:atomo-gravitatorio}
+Para $f=1-2M/r$, el potencial exacto se escribe
+\[
+V_\ell(r)=\mu^2-\frac{2M\mu^2}{r}+\frac{\ell(\ell+1)}{r^2}
++\frac{2M[1-\ell(\ell+1)]}{r^3}-\frac{4M^2}{r^4}.
+\]
+En la aproximación lejana, al conservar los tres primeros términos y
+usar $r$ en lugar de $r_*$, las frecuencias ligadas son
+\begin{equation}
+\frac{\omega_n}{\mu}=\sqrt{1-\frac{\alpha^2}{n^2}},\qquad
+n=n_r+\ell+1,\quad n_r=0,1,\ldots .
+\label{eq:frecuencia-hidrogeno}
+\end{equation}
+La escala radial del perfil, para $n$ fijo, es $M/\alpha^2$.
+\end{prop}
+\begin{proof}
+La expansión se obtiene multiplicando $f$ por los tres términos del
+potencial y agrupando los de orden $r^{-3}$. Con
+$\psi=e^{-i\omega t}u$ se obtiene $u_{r_*r_*}+(\omega^2-V_\ell)u=0$.
+Lejos del horizonte $dr_*/dr=f^{-1}=1+O(M/r)$. Con las aproximaciones
+del enunciado y $q=\sqrt{\mu^2-\omega^2}>0$, $\kappa=M\mu^2$,
+la ecuación se reduce a
+\[
+u''+\left(-q^2+\frac{2\kappa}{r}-\frac{\ell(\ell+1)}{r^2}\right)u=0.
+\]
+Es la ecuación radial reducida coulombiana~\cite{Detweiler1980}.
+Con $z=2qr$ y $u=z^{\ell+1}e^{-z/2}P(z)$ resulta
+\[
+zP''+(2\ell+2-z)P'+(\kappa/q-\ell-1)P=0.
+\]
+La solución regular del problema coulombiano decae en el infinito
+cuando la serie de $P$ termina en un polinomio de grado $n_r$.
+En ese caso $\kappa/q-\ell-1=n_r$ y
+$\omega^2-\mu^2=-\kappa^2/n^2$. La escala es
+$\kappa^{-1}=M/\alpha^2$.
+\end{proof}
+
+El término fiable a acoplamiento débil es $-\alpha^2/(2n^2)$ en
+$\omega_R/\mu-1$. La expansión de la raíz aporta un término de orden
+$\alpha^4$, al que también contribuyen las correcciones de la ecuación
+radial omitidas. El empalme con la región próxima al horizonte permite
+flujo entrante y da lugar a $\omega_I<0$. Para $\alpha$ pequeño, el
+perfil se extiende lejos de la zona absorbente y el decaimiento es
+lento. La potencia sexta citada para el sector $\ell=0$ pasa a ser
+décima en la predicción de acoplamiento débil para el primer modo con
+$\ell=1$~\cite[sec.~IV]{Barranco2012}. Esas leyes orientan la elección
+de la ventana, sin fijar la tasa que resultará del ajuste.
+
+\section{Problema de evolución en Schwarzschild}
+\label{sec:problema-radial}
+Fijamos $\ell=m=1$ y buscamos el modo fundamental de ese sector
+($n_r=0$, $n=2$). La radial en Schwarzschild no depende de $m$.
+Elegimos $m=1$ para poder usar el mismo sector en la estimación de
+rotación. Comenzamos por $\alpha=0.40$ y comparamos con $0.30$ y $0.45$.
+Así se estudian tres masas del campo en la banda propuesta, manteniendo
+el pozo del potencial para $\ell=1$~\cite{Barranco2011}. Para $n=2$,
+la predicción coulombiana se evalúa con $n^2=4$.
+
+\subsection{Dominio, dato inicial y contornos}
+Usamos $x=r_*/M$ y $\tau=t/M$. El radio $\rho=r/M$ satisface
+$x=\rho+2\log(\rho/2-1)$. En la malla resolvemos
+\begin{equation}
+\psi_{\tau\tau}=\psi_{xx}-U(x)\psi,\qquad
+U(x)=\left(1-\frac{2}{\rho}\right)
+ \left[\alpha^2+\frac{\ell(\ell+1)}{\rho^2}+\frac{2}{\rho^3}\right].
+\label{eq:problema-numerico-radial}
+\end{equation}
+Tomamos $x_L=-26$, que corresponde a $\rho/2-1\simeq8.3\times10^{-7}$.
+Como dato inicial usamos la forma coulombiana sin nodos,
+$\rho^2 e^{-\alpha^2\rho/2}$, normalizada a máximo uno. Es cero para
+$x\leq-22$ y $x\geq260$, con transiciones suaves entre $-22$ y $-8$
+y entre $180$ y $260$. Se aplica $S(z)=10z^3-15z^4+6z^5$ en cada
+transición, con $z$ recorriendo $[0,1]$ desde cero hasta el perfil sin
+recortar. Imponemos $\psi_\tau(x,0)=0$. Elegimos un punto fijo cerca
+del máximo radial inicial, que está en $\rho=4/\alpha^2$.
+
+En $x_L$, donde $U$ es pequeño, una onda entrante tiene la forma
+$F(\tau+x)$. Imponemos $\psi_\tau-\psi_x=0$ para dejar que salga de
+la malla en dirección al horizonte. En $x_R$ fijamos $\psi=0$. Este
+cierre artificial refleja ondas. Una condición saliente local a
+velocidad uno tampoco absorbe en general: lejos del agujero negro,
+las ondas con $\omega>\mu$ tienen velocidad de grupo
+$\sqrt{1-\mu^2/\omega^2}$ y las de frecuencia inferior al umbral son
+evanescentes en el problema asintótico. Medimos el efecto del extremo
+exterior comparando con una segunda malla extendida y usamos solo la
+ventana previa a la discrepancia apreciable. Con $\alpha=0.40$ y
+$0.45$ partimos de $x_R=400$. Para $\alpha=0.30$ alejamos el extremo
+a $x_R=3000$ para observar durante más tiempo la caída de la envolvente.
+
+\subsection{Esquema y estabilidad}
+En el interior usamos \eqref{eq:esquema-plano} con $U_i$ en lugar de
+$\widehat\mu^2$. En el extremo interior discretizamos la condición
+entrante con diferencias centradas en espacio y tiempo. Si
+$s=\Delta\tau/h$ y $j$ indica el nivel temporal, eliminar el punto
+fantasma da
+\begin{equation}
+(1+s)\psi_0^{j+1}=2\psi_0^j-(1-s)\psi_0^{j-1}
+  +2s^2(\psi_1^j-\psi_0^j)-(\Delta\tau)^2 U_0\psi_0^j.
+\label{eq:borde-entrante}
+\end{equation}
+Para el operador espacial conservativo se asigna peso $h/2$ al nodo
+del horizonte truncado y $h$ al resto de nodos libres. Así su forma
+cuadrática es la suma de la energía de las diferencias entre nodos y la
+del potencial. Es positiva y su autovalor mayor está acotado por
+$4/h^2+\max_i U_i$, al usar $(a-b)^2\leq2(a^2+b^2)$. La cota de paso
+suficiente es, por tanto,
+\begin{equation}
+\Delta\tau<\frac{2}{\sqrt{4/h^2+\max_i U_i}}.
+\label{eq:estabilidad-radial}
+\end{equation}
+El término de contorno actúa como una pérdida de energía proporcional
+al cuadrado de la velocidad en $x_L$. Al repetir la cuenta de la
+proposición~\ref{prop:energia-discreta}, la variación por paso es
+$-2\Delta\tau\bigl[(\psi_0^{j+1}-\psi_0^{j-1})/(2\Delta\tau)\bigr]^2$.
+La parte interior del esquema no añade un término disipativo.
+El dato inicial es nulo en un entorno de los dos extremos, por lo que
+el primer paso de Taylor es compatible con los contornos.
+Usamos $h=0.10$, $\Delta\tau=0.08$ y repetimos cada ajuste con
+$h=0.20$, $\Delta\tau=0.16$ para comprobar su sensibilidad a la malla.
+
+\section{Medición de frecuencia y decaimiento}
+\input{../results/schwarzschild/tables.tex}
+Registramos la señal $\psi(\tau,x_{\rm obs})$ del cálculo en un punto
+fijo. En cada ventana se ajusta
+\[
+\bigl[a\cos(\nu\tau)+b\sin(\nu\tau)\bigr]e^{\gamma\tau},
+\qquad \nu=M\omega_R,\quad \gamma=M\omega_I.
+\]
+La transformada discreta de Fourier de la señal da el punto de partida
+para $\nu$. Para cada par $(\nu,\gamma)$ se calculan $a$ y $b$ por
+mínimos cuadrados. Se deja libre el signo de $\gamma$ para que
+el ajuste pueda detectar tanto caída como crecimiento.
+
+El intervalo corto $8\leq\tau\leq58$ recoge la respuesta inicial,
+que puede incluir el anillado cuasinormal de la barrera. Como el
+dato ya tiene un perfil localizado, ese transitorio se superpone a
+la oscilación de la nube. El ajuste corto caracteriza la señal
+mezclada y sirve para distinguirla de la ventana tardía. En el caso
+$\alpha=0.40$ da $\omega_R/\mu\simeq0.9791$ y una tasa distinta de
+la medida tarde. La figura~\ref{fig:senal-radial} muestra las dos
+ventanas y sitúa el punto de medida respecto al pozo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\textwidth]{../results/schwarzschild/field.pdf}
+\caption[Potencial y señal en Schwarzschild.]{Caso $\alpha=0.40$,
+$\ell=1$. Arriba, el potencial efectivo y el cuadrado de la frecuencia
+medida. La línea vertical sitúa la sonda. En el centro, la respuesta
+inicial y la ventana corta sombreada. Abajo, la señal calculada en la
+ventana larga con la envolvente del ajuste.}
+\label{fig:senal-radial}
+\end{figure}
+
+Para detectar la reflexión, repetimos el cálculo con el mismo paso
+y dato inicial, desplazando únicamente la frontera exterior. Medimos
+el primer instante en que las dos señales difieren en más de
+$10^{-6}$ del máximo absoluto de la señal de referencia. El instante
+depende del umbral elegido. Ambas ventanas tardías de la
+tabla~\ref{tab:ventanas-radiales} terminan antes de ese instante.
+
+\begin{table}[htbp]
+\centering\small
+\radialWindows
+\caption[Dominios y ventanas de medida en Schwarzschild.]{Puntos de observación, bordes y ventanas usadas. Las posiciones
+están en unidades de $r_*/M$ y los tiempos en unidades de $t/M$.
+La ventana de contraste mide la sensibilidad del ajuste al intervalo.}
+\label{tab:ventanas-radiales}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\radialFrequencies
+\caption[Frecuencia y decaimiento en Schwarzschild.]{Frecuencia y decaimiento del modo fundamental con
+$\ell=1$ ($n=2$). La última columna da el cambio absoluto de la
+tasa ajustada al pasar a la ventana de contraste.}
+\label{tab:resultados-radiales}
+\end{table}
+
+La parte real queda por debajo de $\mu$ en los tres casos. El cociente
+$\omega_R/\mu$ baja al aumentar $\alpha$ y la predicción coulombiana
+reproduce esa tendencia. La diferencia aumenta con $\alpha$ y llega
+a unas ocho milésimas, como cabe esperar al usar una fórmula de
+acoplamiento débil. Al duplicar los pasos espacial y temporal, la
+variación del cociente es menor que $1.5\times10^{-4}$ en los tres
+casos. La discrepancia con la fórmula es mayor que este cambio de malla.
+
+Los tres ajustes dan $\omega_I<0$ al variar la ventana y la malla.
+La tasa con $\alpha=0.30$ es la más sensible en proporción a su valor,
+porque la envolvente cae lentamente y conserva pequeñas modulaciones.
+Al sumar la energía discreta y el flujo acumulado hacia el horizonte
+se recupera la energía inicial hasta el redondeo, según el balance
+deducido de \eqref{eq:borde-entrante}.
+
+\section{Estimación del efecto de la rotación}
+En Schwarzschild, el horizonte absorbe el campo. Estimamos cuándo
+cambiaría el signo usando $0<\omega_R<m\Omega_H$ con las frecuencias
+medidas. Para $\chi=a/M$ y $r_+=M(1+\sqrt{1-\chi^2})$,
+\[
+M\Omega_H=\frac{Ma}{r_+^2+a^2}
+=\frac{\chi}{2(1+\sqrt{1-\chi^2})}.
+\]
+Para $m=1$ y $w=M\omega_R$ medido, la igualdad da
+$\chi_c=4w/(1+4w^2)$. Con las tres frecuencias, el umbral varía de
+$0.88$ a $0.99$. La figura~\ref{fig:umbral-rotacion} interpola las
+medidas y sombrea la zona $\chi>\chi_c$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.76\textwidth]{../results/schwarzschild/rotation.pdf}
+\caption[Umbral estimado de superradiancia para $m=1$.]{Estimación
+en el plano $(\chi,\alpha)$ a partir de las frecuencias medidas en
+Schwarzschild. La zona sombreada satisface el criterio usando esas
+frecuencias. La rotación entra solo a través de $\Omega_H$.}
+\label{fig:umbral-rotacion}
+\end{figure}
+
+Para $\alpha\ll1$, $M\omega_I$ es proporcional a
+$\alpha^{4\ell+5}(m\Omega_H-\mu)$~\cite[ec.~(28)]{Detweiler1980}.
+El prefactor incluye $2r_+$ y es positivo. A ese orden,
+$\omega_R\simeq\mu$. Con $\chi=0$ el factor es negativo y aporta
+otra potencia de $\alpha$. Esa potencia alta explica los tiempos
+largos. El mapa estima el signo a partir de Schwarzschild.

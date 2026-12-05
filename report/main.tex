@@ -1,5 +1,7 @@
 \documentclass[nonCC,biblatex=numeric]{GeM-UPM}
 \usepackage{longtable}
+\usepackage{tikz}
+\usetikzlibrary{babel}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % DATOS DEL PROYECTO
@@ -88,20 +90,21 @@ Xu Ji, Wenyan
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \abstract{spanish}{
-\textit{Entrega parcial.}
-Se desarrolla la formulación de un campo escalar masivo sobre la
-geometría exterior de Schwarzschild. A partir del oscilador armónico,
-la dispersión relativista y Klein--Gordon se construye primero un
-problema plano con solución exacta. Se han ejecutado siete evoluciones
-periódicas para medir frecuencias y estudiar el refinamiento conjunto
-de espacio y tiempo, con órdenes observados próximos a dos. Se explica
-por qué estos modos oscilan sin decaimiento y se distingue amplitud de
-energía. En la parte geométrica se obtienen la métrica de Schwarzschild,
-el operador de ondas curvo, la separación angular, la coordenada tortuga
-y el potencial radial efectivo. La entrega llega hasta esta deducción:
-la evolución numérica en Schwarzschild y sus condiciones de contorno
-siguen pendientes. Las figuras diferencian los resultados calculados
-en espacio plano de los esquemas utilizados para explicar la geometría.
+Estudiamos la evolución de un campo escalar masivo en el exterior
+de un agujero negro de Schwarzschild. Primero validamos un esquema de
+diferencias centradas en espacio plano. Obtenemos la frecuencia exacta
+del modo discreto, demostramos la conservación de su energía y medimos
+el error de orden dos. Comprobamos también el esquema con un potencial
+periódico variable. Después deducimos la ecuación radial en la
+coordenada tortuga y la resolvemos con un contorno entrante cerca del
+horizonte. Para tres valores del acoplamiento gravitatorio medimos la
+frecuencia y el decaimiento del modo cuasi-ligado fundamental con
+$\ell=1$. La frecuencia queda por debajo del umbral de masa y sigue
+la tendencia de la aproximación coulombiana. El ajuste tardío da una
+tasa negativa en los tres casos, en ventanas comprobadas frente a la
+reflexión exterior. Finalmente usamos las frecuencias medidas para
+estimar el umbral de superradiancia al introducir la velocidad angular
+de un horizonte en rotación.
 }
 
 \keywords{spanish}{
@@ -123,18 +126,17 @@ en espacio plano de los esquemas utilizados para explicar la geometría.
 
 % El orden prescrito solo incluye el Resumen español.
 \renewcommand{\makeabstract}{}
-\newcommand{\pendiente}[1]{\par\noindent\textit{Pendiente: #1}\par}
 
 \begin{document}
 
 % Introducción sin numerar; la numeración exigida comienza en 3.
-\input{chapters/01_introduction}
+\input{chapters/introduction}
 \setcounter{chapter}{2}
-\input{chapters/02_fundamentos}
-\input{chapters/04_modelos_previos}
-\input{chapters/03_formulacion_schwarzschild}
-\input{chapters/06_simulacion}
-\input{chapters/08_conclusiones}
-\input{chapters/08_anexos}
+\input{chapters/preliminaries}
+\input{chapters/flat_model}
+\input{chapters/schwarzschild_model}
+\input{chapters/simulation}
+\input{chapters/conclusions}
+\input{chapters/appendices}
 
 \end{document}

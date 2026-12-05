@@ -101,22 +101,24 @@ El signo temporal procede de la signatura $(-+++)$, no de una elección
 del signo de la masa. Esta expresión concuerda con el modelo de campo
 de prueba de~\cite{Barranco2011}.
 
-La simetría esférica del fondo permite separar sectores angulares; no
-obliga a restringir el campo a $\ell=0$. Utilizamos armónicos complejos
-ortonormales con fase de Condon--Shortley,
-$\int Y_{\ell m}\overline{Y_{\ell' m'}}\,d\Omega
-=\delta_{\ell\ell'}\delta_{mm'}$ y
-$\Delta_{S^2}Y_{\ell m}=-\ell(\ell+1)Y_{\ell m}$.
-Para un sector escribimos
+La simetría esférica permite separar sectores angulares. Usamos armónicos
+complejos con fase de Condon--Shortley, normalizados por
 \[
-\Phi=\frac{\psi(t,r)}{r}Y_{\ell m}(\theta,\phi_{\rm az}).
+\int_{S^2}Y_{\ell m}\overline{Y_{\ell' m'}}\,d\Omega
+=\delta_{\ell\ell'}\delta_{mm'},\qquad
+\Delta_{S^2}Y_{\ell m}=-\ell(\ell+1)Y_{\ell m}.
+\]
+Como la ecuación es lineal y tiene coeficientes reales, trabajamos con
+una solución compleja $\widetilde\Phi$ y recuperamos el campo físico
+tomando $\Phi=\operatorname{Re}\widetilde\Phi$. Para un sector escribimos
+\[
+\widetilde\Phi=\frac{\psi(t,r)}{r}Y_{\ell m}(\theta,\phi_{\rm az}).
 \]
 El entero $\ell\ge0$ identifica la dependencia angular y
 $-\ell\le m\le\ell$. Para $\ell=0$ el armónico es constante: el campo
 tiene el mismo valor en todas las direcciones a radio fijo. El factor
-angular permite reducir la ecuación a las variables $t$ y $r$; esta
-separación es una herramienta de la formulación, no una simulación ya
-realizada. El azimut $\phi_{\rm az}$ se distingue de la fase $\varphi$
+angular permite reducir la ecuación a las variables $t$ y $r$. El
+azimut $\phi_{\rm az}$ se distingue de la fase $\varphi$
 utilizada en el oscilador.
 
 El factor $1/r$ simplifica la derivada radial, pues
@@ -148,11 +150,32 @@ a valor finito de $r_*$ sigue siendo una aproximación al horizonte.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/schwarzschild_coordinates.pdf}
-\caption[Radio areal y coordenada tortuga.]{Esquema de la región exterior
-y de la relación entre el radio areal y la coordenada tortuga. Se trata
-de una representación de las coordenadas, no de una evolución simulada
-del campo. Los ejes del panel derecho se expresan en unidades de $r_s$.}
+\begin{tikzpicture}[x=2.05cm,y=.43cm,>=stealth,font=\small]
+\draw[->,line width=.6pt] (.8,0)--(5.65,0) node[right] {$r/r_s$};
+\draw[->,line width=.6pt] (.85,-3.3)--(.85,7.2) node[above] {$r_*/r_s$};
+\foreach \x in {1,2,3,4,5} {
+ \draw (\x,.12)--(\x,-.12);
+ \node[below=3pt] at (\x,0) {$\x$};
+}
+\foreach \y in {-2,2,4,6} {
+ \draw (.81,\y)--(.89,\y);
+ \node[left=4pt] at (.85,\y) {$\y$};
+}
+\draw[densely dashed,color=gray] (1,-3.2)--(1,6.8);
+\node[anchor=west] at (1.15,6.3) {Horizonte: $r=r_s$};
+\draw[color=schoolcolor,line width=1.05pt,domain=1.018:5.25,samples=160,variable=\r]
+ plot (\r,{\r+ln(\r-1)});
+\draw[dotted,color=gray] (.85,2)--(2,2)--(2,0);
+\fill[schoolcolor] (2,2) circle (2pt);
+\node[anchor=west,text=schoolcolor] at (2.18,1.7) {$r=2r_s\ \Rightarrow\ r_*=2r_s$};
+\draw[->,color=schoolcolor,line width=.8pt] (1.03,-2.5)--(1.018,-3.15);
+\node[anchor=west,text=schoolcolor] at (1.35,-2.6) {$r_*\longrightarrow-\infty$};
+\end{tikzpicture}
+\caption[Relación entre el radio areal y la coordenada tortuga.]{La curva
+representa la transformación de coordenadas. Al acercarse a $r_s$ desde
+el exterior, $r_*$ tiende a $-\infty$; el horizonte deja de estar en un
+extremo finito. El punto marcado comprueba la escala: para $r=2r_s$,
+el logaritmo es cero. No se representa una evolución del campo.}
 \label{fig:coordenadas-schwarzschild}
 \end{figure}
 
@@ -176,33 +199,46 @@ queda la ecuación unidimensional plana sin término centrífugo.
 
 La ecuación describe un campo distribuido en el exterior. El valor de
 $\psi$ no es la posición de una partícula ni una órbita: al dividirlo
-por $r$ y multiplicarlo por el armónico se recupera el campo $\Phi$.
-La derivación termina en esta ecuación radial y su potencial. Para
-obtener una evolución concreta faltan datos iniciales, un dominio,
-condiciones de contorno y su comprobación numérica.
+por $r$, multiplicarlo por el armónico y tomar la parte real se recupera
+el campo $\Phi$.
 
-\section{Parámetros y alcance de la formulación}
+\section{Estados cuasi-ligados y escalas}
 \label{sec:parametros-principal}
+Un estado cuasi-ligado oscila en la región exterior y su perfil se
+atenúa hacia el infinito. A diferencia de un estado ligado conservativo,
+puede perder energía a través del horizonte. Con la convención
+$\psi(t,r)=e^{-i\omega t}u(r)$ y $\omega=\omega_R+i\omega_I$,
+la frecuencia de oscilación es $\omega_R$ y la envolvente es
+$e^{\omega_I t}$. Si $\omega_I<0$, la escala temporal de decaimiento
+de la amplitud es $-1/\omega_I$. Cerca del horizonte se exige una onda
+entrante. Lejos, para un modo débilmente amortiguado con $\omega_R<\mu$
+en unidades naturales, la solución queda localizada por la barrera de
+masa~\cite{Barranco2011,Barranco2012}.
+
+En el cálculo usamos $G=c=\hbar=1$ y medimos tiempo y radio en unidades
+de $M$. El parámetro que se varía es la razón entre el radio gravitatorio
+y la longitud de Compton reducida del escalar:
+\[
+\alpha=\frac{GMm_\Phi}{\hbar c}=M\mu\quad(G=c=\hbar=1).
+\]
+El radio gravitatorio es $GM/c^2$, es decir, la mitad de $r_s$.
 \begin{table}[!htbp]
 \centering\footnotesize
 \begin{tabularx}{\textwidth}{@{}lXlX@{}}
 \toprule
-Símbolo & Significado & Unidad SI & Estado en esta entrega \\
+Símbolo & Significado & Unidad SI & Elección en la simulación \\
 \midrule
-$M$ & Masa del agujero negro & kg & Sin valor seleccionado \\
-$m_\Phi$ & Masa asociada al campo & kg & Sin valor seleccionado \\
-$\mu$ & Parámetro $m_\Phi c/\hbar$ & $\mathrm{m}^{-1}$ & Se mantiene simbólico \\
+$M$ & Masa del agujero negro & kg & Fija las unidades, sin valor en kg \\
+$m_\Phi$ & Masa asociada al campo & kg & Se fija su razón de escalas $\alpha$ \\
+$\mu$ & Parámetro $m_\Phi c/\hbar$ & $\mathrm{m}^{-1}$ & $M\mu$ en unidades naturales \\
+$\alpha$ & Acoplamiento gravitatorio & $1$ & $0.30$, $0.40$ y $0.45$ \\
 $r_s$ & Radio $2GM/c^2$ & m & Escala del horizonte \\
-$r$, $r_*$ & Radio areal y coordenada tortuga & m & Definidos en la formulación \\
-$\ell$, $m$ & Índices angulares & $1$ & Sin sector numérico elegido \\
+$r$, $r_*$ & Radio areal y coordenada tortuga & m & Se miden en unidades de $M$ \\
+$\ell$, $m$ & Índices angulares & $1$ & Sector $\ell=m=1$ \\
 $V_\ell$ & Potencial de la ecuación radial & $\mathrm{m}^{-2}$ & Expresión deducida \\
 \bottomrule
 \end{tabularx}
-\caption[Parámetros de la formulación en Schwarzschild.]{Magnitudes de Schwarzschild. No se han seleccionado valores numéricos.}
+\caption[Parámetros del modelo de Schwarzschild.]{Magnitudes del modelo.
+Las elecciones numéricas fijan razones adimensionales de escalas.}
 \label{tab:parametros-principal}
 \end{table}
-
-En esta entrega se presenta la deducción del modelo, mientras que las
-simulaciones del capítulo siguiente corresponden exclusivamente a
-espacio plano. Su validación comprueba el método de partida; todavía
-no comprueba la evolución sobre Schwarzschild.

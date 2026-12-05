@@ -1,0 +1,64 @@
+\newcommand{\flatRuns}{%
+\begin{tabular}{lrrl}
+\toprule
+Ejecución & Puntos $N$ & Modo $j$ & Comprobación \\
+\midrule
+\texttt{N64\_j2} & 64 & 2 & Refinamiento \\
+\texttt{N128\_j2} & 128 & 2 & Refinamiento \\
+\texttt{N256\_j1} & 256 & 1 & Dispersión \\
+\texttt{N256\_j2} & 256 & 2 & Dispersión y refinamiento \\
+\texttt{N256\_j3} & 256 & 3 & Dispersión \\
+\texttt{N256\_j4} & 256 & 4 & Dispersión \\
+\texttt{N512\_j2} & 512 & 2 & Refinamiento \\
+\bottomrule
+\end{tabular}
+}
+
+\newcommand{\flatDispersion}{%
+\begin{tabular}{rccccc}
+\toprule
+$j$ & $\omega$ & $\omega_{\rm med}$ & $\varepsilon_{\rm med}$ & $\varepsilon_h$ & $\varepsilon_2$ \\
+\midrule
+1 & \(1.22065556\) & \(1.22066419\) & $+7.071\times10^{-6}$ & $+7.071\times10^{-6}$ & $+7.070\times10^{-6}$ \\
+2 & \(2.11896201\) & \(2.11892519\) & $-1.738\times10^{-5}$ & $-1.738\times10^{-5}$ & $-1.737\times10^{-5}$ \\
+3 & \(3.08058436\) & \(3.08039358\) & $-6.193\times10^{-5}$ & $-6.193\times10^{-5}$ & $-6.191\times10^{-5}$ \\
+4 & \(4.06078810\) & \(4.06028029\) & $-1.251\times10^{-4}$ & $-1.251\times10^{-4}$ & $-1.250\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+}
+
+\newcommand{\flatConvergence}{%
+\begin{tabular}{rccc}
+\toprule
+$N$ & Paso temporal & Error máximo & Orden observado \\
+\midrule
+64 & 0.078431 & $2.108\times10^{-2}$ & --- \\
+128 & 0.039216 & $5.262\times10^{-3}$ & 2.0019 \\
+256 & 0.019627 & $1.304\times10^{-3}$ & 2.0122 \\
+512 & 0.009814 & $3.261\times10^{-4}$ & 2.0001 \\
+\bottomrule
+\end{tabular}
+}
+
+\newcommand{\flatTuning}{%
+\begin{tabular}{rccc}
+\toprule
+Factor & $\lambda=\Delta t/h$ & Error de frecuencia & Error máximo \\
+\midrule
+$0.80$ & \(0.799679\) & $-1.738\times10^{-5}$ & $1.304\times10^{-3}$ \\
+\(0.8909\) & \(0.890572\) & $-5.880\times10^{-8}$ & $4.414\times10^{-6}$ \\
+\(0.95\) & \(0.949736\) & $+1.221\times10^{-5}$ & $9.170\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+}
+
+\newcommand{\flatVariable}{%
+\begin{tabular}{rcc}
+\toprule
+$N$ & Error máximo $L^2$ & Variación relativa de $\mathcal E$ \\
+\midrule
+128 & $2.874\times10^{-3}$ & $2.220\times10^{-15}$ \\
+256 & $7.196\times10^{-4}$ & $4.330\times10^{-15}$ \\
+\bottomrule
+\end{tabular}
+}

@@ -1,5 +1,4 @@
 % !TEX root = ../main.tex
-% Modelo especificado en F00 §6. Formulación y comprobaciones desarrolladas aquí.
 \chapter{Modelos Previos}
 \label{ch:modelos-previos}
 
@@ -40,6 +39,34 @@ elección admite perfiles armónicos exactos y elimina de esta prueba las
 reflexiones de un borde artificial. El espacio modelado es periódico;
 no equivale a imponer una condición de radiación en un espacio infinito.
 Tampoco se interpreta como el contorno físico de un agujero negro.
+Así se estudia el error del cálculo con una solución exacta de referencia.
+Fijar el campo a cero en los extremos sería otro problema y no
+sería compatible con el perfil inicial, cuyo valor allí es $A$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+\draw[->,line width=.6pt] (-.3,0)--(10.4,0) node[right] {$x$};
+\draw[line width=1.1pt,color=schoolcolor] (0,0)--(10,0);
+\fill[schoolcolor] (0,0) circle (2.8pt);
+\fill[schoolcolor] (10,0) circle (2.8pt);
+\draw (5,.08)--(5,-.08);
+\node[below=6pt] at (0,0) {$0$};
+\node[below=6pt] at (5,0) {$L/2$};
+\node[below=6pt] at (10,0) {$L$};
+\draw[<->,color=schoolcolor,line width=.8pt]
+ (0,.17)..controls (0,1.2) and (10,1.2)..(10,.17);
+\node[fill=white,inner sep=4pt,text=schoolcolor] at (5,.9)
+ {$\Phi(0,t)=\Phi(L,t)$};
+\node at (5,-1.0) {Los dos extremos representan el mismo punto.};
+\end{tikzpicture}
+\caption[Contorno periódico de la prueba plana.]{Identificación de los
+extremos del intervalo. El campo y su derivada espacial coinciden al
+cerrar el dominio. Esta condición sirve para la validación plana;
+no representa las fronteras de un agujero negro.}
+\label{fig:contorno-periodico}
+\end{figure}
+
 
 Un perfil $e^{ikx}$ es periódico si $e^{ik(x+L)}=e^{ikx}$. Dividir por
 $e^{ikx}\ne0$ exige $e^{ikL}=1$, es decir, $kL=2\pi j$ con $j\in\mathbb Z$.

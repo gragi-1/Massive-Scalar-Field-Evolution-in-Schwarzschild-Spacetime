@@ -1,32 +1,14 @@
-# Python environments, caches and generated files
-__pycache__/
-*.py[cod]
+# Python environment and bytecode
 .venv/
 venv/
-env/
-*.egg-info/
-.pytest_cache/
-.ipynb_checkpoints/
-build/
-dist/
-
-# Local editor and operating system files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-desktop.ini
-*.swp
-*.swo
-*~
+__pycache__/
+*.py[cod]
 
 # LaTeX compilation files
 *.aux
 *.bbl
 *.bcf
 *.blg
-*.fdb_latexmk
-*.fls
 *.idx
 *.ilg
 *.ind
@@ -38,55 +20,25 @@ desktop.ini
 *.run.xml
 *.synctex*
 *.toc
+*.fls
+*.fdb_latexmk
 *.xdv
 *.dvi
-*.nav
-*.snm
-*.vrb
-_minted*/
-.minted-*/
-*.minted
 
-# Generated report PDF
+# Local outputs. Keep the tables and figures used by the report.
 /report/main.pdf
+/results/flat/traces/
+/results/flat/*.csv
+/results/schwarzschild/*.csv
+/submission/
+/partial-submission/
+/partial-submission.zip
+/tmp/
 
-# Legacy copies and examples unused by the current report
-/report/Old_GeM-UPM.cls
-/report/referencias.tex
-/report/appendices/anexo.tex
-/report/appendices/apendice.tex
-/report/logos/logo-epes.png
-/report/logos/logo-epes-dark.png
-/report/logos/logo-gem.png
-
-# Temporary or large datasets; figures and tables remain under version control
-.cache/
-tmp/
-/results/raw/
-/results/tmp/
-
-# Local instructions and reference material; not part of the submission
+# Local editor settings and reference material
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
 /AGENTS.md
 /docs/
-/report/COMPILACION.md
-
-# LaTeX recovery artifacts
-*-SAVE-ERROR
-
-# Regenerable traces and local PDF figures; version only the WebP images
-/results/flat/traces/
-/results/flat/figures/*.pdf
-
-# Regenerable numeric summaries; report reads the generated LaTeX tables
-/results/flat/dispersion.csv
-/results/flat/convergence.csv
-
-# Local execution metadata, regenerated with the simulations
-/results/flat/manifest.json
-
-# Generated explanatory figures and flat-run animation
-/report/figures/schwarzschild_coordinates.pdf
-/results/flat/field_evolution.gif
-
-# Local package prepared for a partial submission
-/partial-submission/
